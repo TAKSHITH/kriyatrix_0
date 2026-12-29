@@ -20,9 +20,10 @@ describe("services data", () => {
     expect(new Set(services.map((s) => s.number)).size).toBe(services.length);
   });
 
-  it("gives every service an https image with alt text marked as illustrative", () => {
+  it("gives every service an allowed image with alt text marked as illustrative", () => {
     for (const s of services) {
-      expect(s.image.src).toMatch(/^https:\/\/images\.(unsplash|pexels)\.com\//);
+      // Remote stock photos (allowed in next.config.ts) or local files in /public/images.
+      expect(s.image.src).toMatch(/^(https:\/\/images\.(unsplash|pexels)\.com\/|\/images\/)/);
       expect(s.image.alt.length).toBeGreaterThan(10);
       expect(s.image.alt.toLowerCase()).toContain("illustrative");
     }

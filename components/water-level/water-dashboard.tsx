@@ -58,12 +58,41 @@ const statusMeta: Record<
   },
 };
 
+/** Status text with a colored dot. Deliberately not button-shaped, because it isn't clickable. */
+function StatusLabel({
+  dot,
+  children,
+  testId,
+}: {
+  dot: string;
+  children: React.ReactNode;
+  testId: string;
+}) {
+  return (
+    <p className="flex items-center gap-2 text-xl font-semibold" data-testid={testId}>
+      <span className={cn("size-3 rounded-full", dot)} aria-hidden="true" />
+      {children}
+    </p>
+  );
+}
+
+const statusDot: Record<TankStatus, string> = {
+  low: "bg-red-500",
+  normal: "bg-blue-500",
+  full: "bg-emerald-500",
+};
+
 export function WaterDashboard({
   snapshot,
   live,
+  mode = "live",
+  pumpMode = "auto",
 }: {
   snapshot: WaterLevelSnapshot;
   live?: { connected: boolean };
+  /** "interactive": readings come from the visitor's demo controls, not the shared feed. */
+  mode?: "live" | "interactive";
+  pumpMode?: "auto" | "manual";
 }) {
   const { reading, history } = snapshot;
   const meta = statusMeta[reading.status];
@@ -71,25 +100,52 @@ export function WaterDashboard({
     time: timeFmt.format(new Date(p.timestamp)),
     level: p.levelPercent,
   }));
+  // History is in 30-minute steps; add the current reading so the end of the chart moves live.
+  const last = history[history.length - 1];
+  if (!last || Date.parse(reading.timestamp) > Date.parse(last.timestamp)) {
+    chartData.push({ time: "Now", level: reading.levelPercent });
+  }
+
+  let statusHint = meta.hint;
+  if (pumpMode === "manual" && reading.pumpOn && reading.levelPercent >= 100) {
+    statusHint = "Tank full and the pump is still running. In Auto mode the controller stops it at 90%.";
+  } else if (pumpMode === "manual" && !reading.pumpOn && reading.levelPercent <= 0) {
+    statusHint = "Tank empty. In Auto mode the controller starts the pump below 20%.";
+  } else if (pumpMode === "manual") {
+    statusHint = `${meta.hint.split(".")[0]}. Manual mode: the controller is not switching the pump.`;
+  }
 
   return (
-    <div className="grid gap-6" data-testid="water-dashboard" data-status={reading.status}>
+    <div
+      className="grid gap-6"
+      data-testid="water-dashboard"
+      data-status={reading.status}
+      data-mode={mode}
+    >
       <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
         <Badge variant="warning">Demo data</Badge>
+        <Badge variant={mode === "interactive" ? "accent" : "outline"} data-testid="mode-badge">
+          {mode === "interactive" ? "Interactive demo" : "Live data"}
+        </Badge>
         <span>
-          Last reading: <time dateTime={reading.timestamp}>{fullFmt.format(new Date(reading.timestamp))}</time>
+          Last reading:{" "}
+          <time dateTime={reading.timestamp}>{fullFmt.format(new Date(reading.timestamp))}</time>
         </span>
-        {live && (
-          <span className="flex items-center gap-1.5">
-            <span
-              className={cn(
-                "size-2 rounded-full",
-                live.connected ? "animate-pulse bg-emerald-500" : "bg-slate-400",
-              )}
-              aria-hidden="true"
-            />
-            {live.connected ? "Live, updates every 5 seconds" : "Reconnecting…"}
-          </span>
+        {mode === "interactive" ? (
+          <span>Your changes only affect this browser.</span>
+        ) : (
+          live && (
+            <span className="flex items-center gap-1.5">
+              <span
+                className={cn(
+                  "size-2 rounded-full",
+                  live.connected ? "animate-pulse bg-emerald-500" : "bg-slate-400",
+                )}
+                aria-hidden="true"
+              />
+              {live.connected ? "Live, updates every 5 seconds" : "Reconnecting…"}
+            </span>
+          )
         )}
       </div>
 
@@ -110,7 +166,7 @@ export function WaterDashboard({
               aria-valuemax={100}
               aria-valuenow={reading.levelPercent}
               aria-valuetext={`${reading.levelPercent}% (${meta.label})`}
-              className="relative h-64 w-36 overflow-hidden rounded-b-2xl rounded-t-md border-4 border-slate-300 bg-slate-100 dark:border-slate-600 dark:bg-slate-800"
+              className="relative h-64 w-36 overflow-hidden rounded-b-2xl rounded-t-md border-4 border-slate-300 bg-slate-100"
             >
               <div
                 className={cn("absolute inset-x-0 bottom-0 transition-[height] duration-1000", meta.fill)}
@@ -123,7 +179,7 @@ export function WaterDashboard({
                   style={{ bottom: `${m}%` }}
                   aria-hidden="true"
                 >
-                  <span className="absolute right-1 -top-4 text-[10px] text-slate-600 dark:text-slate-300">
+                  <span className="absolute right-1 -top-4 text-[10px] text-slate-600">
                     {m}%
                   </span>
                 </div>
@@ -146,10 +202,12 @@ export function WaterDashboard({
             </CardTitle>
           </CardHeader>
           <CardContent className="grid gap-2">
-            <Badge variant={meta.variant} className="px-3 py-1 text-base" data-testid="status-badge">
+            <StatusLabel dot={statusDot[reading.status]} testId="status-badge">
               {meta.label}
-            </Badge>
-            <p className="text-sm text-muted-foreground">{meta.hint}</p>
+            </StatusLabel>
+            <p className="text-sm text-muted-foreground" data-testid="status-hint">
+              {statusHint}
+            </p>
           </CardContent>
         </Card>
 
@@ -161,15 +219,19 @@ export function WaterDashboard({
             </CardTitle>
           </CardHeader>
           <CardContent className="grid gap-2">
-            <Badge
-              variant={reading.pumpOn ? "success" : "secondary"}
-              className="px-3 py-1 text-base"
-              data-testid="pump-badge"
+            <StatusLabel
+              dot={reading.pumpOn ? "animate-pulse bg-emerald-500" : "bg-slate-400"}
+              testId="pump-badge"
             >
               {reading.pumpOn ? "Running" : "Off"}
-            </Badge>
+            </StatusLabel>
             <p className="text-sm text-muted-foreground">
-              {reading.pumpOn ? "Filling the tank from the sump." : "Waiting until the level drops."}
+              {pumpMode === "manual" ? "Manual mode. " : "Auto mode. "}
+              {reading.pumpOn
+                ? "Filling the tank from the sump."
+                : pumpMode === "manual"
+                  ? "Switched off by hand."
+                  : "Waiting until the level drops."}
             </p>
           </CardContent>
         </Card>
@@ -179,10 +241,10 @@ export function WaterDashboard({
             <CardTitle>
               <h2>Last 24 hours</h2>
             </CardTitle>
-            <CardDescription>Tank level (%), every 30 minutes</CardDescription>
+            <CardDescription>Tank level (%), every 30 minutes, plus the current reading</CardDescription>
           </CardHeader>
           <CardContent>
-            {/* CSS classes override Recharts' fixed SVG colors so the chart follows the theme. */}
+            {/* CSS classes override Recharts' fixed SVG colors so the chart uses the site colors. */}
             <div
               className="h-64 w-full [&_.recharts-cartesian-axis-tick-value]:fill-muted-foreground [&_.recharts-cartesian-grid_line]:stroke-border"
               aria-hidden="true"

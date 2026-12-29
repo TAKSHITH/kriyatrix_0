@@ -84,7 +84,7 @@ export default function HomePage() {
       </Section>
 
       <Section className="pt-0 md:pt-0">
-        <Card className="border-primary/20 bg-gradient-to-br from-blue-50 to-amber-50 dark:from-blue-950/50 dark:to-amber-950/30 md:flex-row md:items-center md:justify-between">
+        <Card className="border-primary/20 bg-gradient-to-br from-blue-50 to-amber-50 md:flex-row md:items-center md:justify-between">
           <CardHeader className="md:flex-1">
             <CardTitle className="flex items-center gap-2 text-xl">
               <Activity className="size-5 text-primary" aria-hidden="true" />

@@ -1,9 +1,6 @@
 @import "tailwindcss";
 
-/* `dark:` utilities apply when <html> has the `dark` class (set by the theme script and toggle). */
-@custom-variant dark (&:where(.dark, .dark *));
-
-/* Kriyatrix theme: electric blue primary, amber accent (shadcn-style tokens). */
+/* Kriyatrix theme (light only): electric blue primary, amber accent (shadcn-style tokens). */
 :root {
   color-scheme: light;
   --radius: 0.75rem;
@@ -23,7 +20,7 @@
   --input: #cbd5e1;
   --ring: #2563eb;
 
-  /* Navbar, light mode */
+  /* Navbar */
   --nav: #ffffff;
   --nav-foreground: #475569;
   --nav-strong: #0f172a;
@@ -31,34 +28,6 @@
   --nav-active: #e0f2fe;
   --nav-accent: #0284c7;
   --nav-border: #e2e8f0;
-}
-
-.dark {
-  color-scheme: dark;
-  --background: #020617;
-  --foreground: #e2e8f0;
-  --card: #0f172a;
-  --card-foreground: #e2e8f0;
-  --primary: #3b82f6;
-  --primary-foreground: #ffffff;
-  --secondary: #1e293b;
-  --secondary-foreground: #bfdbfe;
-  --accent: #f59e0b;
-  --accent-foreground: #0f172a;
-  --muted: #0f172a;
-  --muted-foreground: #94a3b8;
-  --border: #1e293b;
-  --input: #334155;
-  --ring: #60a5fa;
-
-  /* Navbar, dark mode (the user's navbar design) */
-  --nav: #16202c;
-  --nav-foreground: #e2e8f0;
-  --nav-strong: #ffffff;
-  --nav-hover: rgba(255, 255, 255, 0.05);
-  --nav-active: #1e3a4c;
-  --nav-accent: #56ccf2;
-  --nav-border: rgba(255, 255, 255, 0.12);
 }
 
 @theme inline {

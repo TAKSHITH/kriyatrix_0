@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 export function WaterLevelDemoCard() {
   return (
     <Section className="pt-0 md:pt-0">
-      <Card className="border-primary/20 bg-blue-50 dark:bg-blue-950/40 md:flex-row md:items-center md:justify-between">
+      <Card className="border-primary/20 bg-blue-50 md:flex-row md:items-center md:justify-between">
         <CardHeader className="md:flex-1">
           <CardTitle className="text-xl">
             <h2>Try the monitoring dashboard</h2>

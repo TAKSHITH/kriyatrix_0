@@ -4,13 +4,9 @@ import { Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MobileNav } from "@/components/mobile-nav";
 import { NavLink } from "@/components/nav-link";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { siteConfig } from "@/lib/site-config";
 
-/**
- * Navbar link styles. Colors come from the --nav-* variables in globals.css:
- * light bar in light mode, the dark slate bar with cyan underline in dark mode.
- */
+/** Navbar link styles. Colors come from the --nav-* variables in globals.css. */
 export const navLinkClass =
   "inline-block whitespace-nowrap rounded-md border-b-2 border-transparent px-4 py-2.5 text-[15px] font-medium text-nav-foreground transition-all duration-200 hover:bg-nav-hover hover:text-nav-strong";
 export const navLinkActiveClass = "bg-nav-active font-semibold text-nav-strong border-nav-accent";
@@ -49,7 +45,6 @@ export function SiteHeader() {
           <Button asChild variant="accent" className="hidden sm:inline-flex">
             <Link href="/contact">Get a Quote</Link>
           </Button>
-          <ThemeToggle />
           <MobileNav />
         </div>
       </div>

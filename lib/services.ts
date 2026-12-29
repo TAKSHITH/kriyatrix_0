@@ -145,8 +145,9 @@ export const services: Service[] = [
       },
     ],
     image: {
-      src: unsplash("photo-1548839140-29a749e1cf4d"),
-      alt: "Illustrative photo of clear water, representing water level automation",
+      // Local SVG diagram (served as-is by next/image). Replace with a real installation photo when available.
+      src: "/images/water-level-automation.svg",
+      alt: "Illustrative diagram of a water level controller with an overhead tank, sump and pump",
     },
     featurePage: "/water-level-indicator",
   },

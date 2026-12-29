@@ -25,7 +25,7 @@ export function ContactForm({
   if (state.status === "success") {
     return (
       <div role="status" className="flex flex-col items-center gap-3 py-10 text-center">
-        <CheckCircle2 className="size-12 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+        <CheckCircle2 className="size-12 text-emerald-600" aria-hidden="true" />
         <p className="text-lg font-medium">{state.message}</p>
       </div>
     );
@@ -35,7 +35,7 @@ export function ContactForm({
   const err = state.errors ?? {};
   const fieldError = (name: keyof typeof err) =>
     err[name]?.[0] ? (
-      <p id={`${name}-error`} className="text-sm text-red-600 dark:text-red-400">
+      <p id={`${name}-error`} className="text-sm text-red-600">
         {err[name]![0]}
       </p>
     ) : null;
@@ -130,7 +130,7 @@ export function ContactForm({
       {state.status === "error" && (
         <p
           role="alert"
-          className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950/60 dark:text-red-300"
+          className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700"
         >
           {state.message}
         </p>
