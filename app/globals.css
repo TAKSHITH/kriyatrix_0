@@ -1,26 +1,108 @@
 @import "tailwindcss";
 
+/* `dark:` utilities apply when <html> has the `dark` class (set by the theme script and toggle). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Kriyatrix theme: electric blue primary, amber accent (shadcn-style tokens). */
 :root {
+  color-scheme: light;
+  --radius: 0.75rem;
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --primary: #1d4ed8;
+  --primary-foreground: #ffffff;
+  --secondary: #e0e7ff;
+  --secondary-foreground: #1e3a8a;
+  --accent: #f59e0b;
+  --accent-foreground: #0f172a;
+  --muted: #f1f5f9;
+  --muted-foreground: #475569;
+  --border: #e2e8f0;
+  --input: #cbd5e1;
+  --ring: #2563eb;
+
+  /* Navbar, light mode */
+  --nav: #ffffff;
+  --nav-foreground: #475569;
+  --nav-strong: #0f172a;
+  --nav-hover: rgba(15, 23, 42, 0.05);
+  --nav-active: #e0f2fe;
+  --nav-accent: #0284c7;
+  --nav-border: #e2e8f0;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #020617;
+  --foreground: #e2e8f0;
+  --card: #0f172a;
+  --card-foreground: #e2e8f0;
+  --primary: #3b82f6;
+  --primary-foreground: #ffffff;
+  --secondary: #1e293b;
+  --secondary-foreground: #bfdbfe;
+  --accent: #f59e0b;
+  --accent-foreground: #0f172a;
+  --muted: #0f172a;
+  --muted-foreground: #94a3b8;
+  --border: #1e293b;
+  --input: #334155;
+  --ring: #60a5fa;
+
+  /* Navbar, dark mode (the user's navbar design) */
+  --nav: #16202c;
+  --nav-foreground: #e2e8f0;
+  --nav-strong: #ffffff;
+  --nav-hover: rgba(255, 255, 255, 0.05);
+  --nav-active: #1e3a4c;
+  --nav-accent: #56ccf2;
+  --nav-border: rgba(255, 255, 255, 0.12);
 }
 
 @theme inline {
+  --color-nav: var(--nav);
+  --color-nav-foreground: var(--nav-foreground);
+  --color-nav-strong: var(--nav-strong);
+  --color-nav-hover: var(--nav-hover);
+  --color-nav-active: var(--nav-active);
+  --color-nav-accent: var(--nav-accent);
+  --color-nav-border: var(--nav-border);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    border-color: var(--border);
   }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-geist-sans), system-ui, sans-serif;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
 }
