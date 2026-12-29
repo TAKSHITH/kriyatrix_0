@@ -24,3 +24,17 @@ class ResizeObserverMock {
   disconnect() {}
 }
 globalThis.ResizeObserver ??= ResizeObserverMock as unknown as typeof ResizeObserver;
+
+// jsdom has no matchMedia; default to "no match" (mobile width, no reduced motion).
+if (!window.matchMedia) {
+  window.matchMedia = ((query: string) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    addListener: () => {},
+    removeListener: () => {},
+    dispatchEvent: () => false,
+  })) as unknown as typeof window.matchMedia;
+}
